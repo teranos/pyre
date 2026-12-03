@@ -91,6 +91,10 @@ pub fn bind(
 ) -> Result<report::Reporter, String> {
     let release = format!("{}@{}", name, crate::version::version());
     let environment = environment.unwrap_or("production").to_string();
+    // 「[Opus 5.5] A blank DSN starts nothing, and would take the place of a client that works.」
+    if dsn.trim().is_empty() {
+        return Err(format!("{DSN_KEY} is not a DSN: it is blank"));
+    }
     let reporter = report::report(report::Reporting {
         dsn: dsn.to_string(),
         release: Some(release.clone()),
@@ -148,6 +152,7 @@ mod tests {
             .err()
             .expect("a malformed DSN must be refused");
         assert!(err.contains(DSN_KEY), "{err}");
+        assert!(bind("pyre", "   ", None).is_err(), "a blank DSN must be refused");
     }
 
     /// The runtime's workers take their hubs when they start, before Initialize
