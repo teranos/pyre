@@ -1701,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "pyre"
-version = "0.30.2"
+version = "0.30.3"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -2141,7 +2141,7 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 [[package]]
 name = "sacred-error"
 version = "0.1.0"
-source = "git+https://github.com/teranos/sacred-error?rev=3977baef6e137d28cc0d42471c3ee57365079bed#3977baef6e137d28cc0d42471c3ee57365079bed"
+source = "git+https://github.com/teranos/sacred-error?rev=54f3f4be6f3da8b09246cceecc966fc99cae1031#54f3f4be6f3da8b09246cceecc966fc99cae1031"
 dependencies = [
  "sentry",
  "serde",
