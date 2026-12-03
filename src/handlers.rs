@@ -42,7 +42,7 @@ pub(crate) struct PluginState {
     /// The @route functions: each route, with the handler that declares it.
     pub routes: Vec<(crate::engine::RouteInfo, String)>,
     /// Holds the Sentry client open. None until a DSN arrives in config.
-    pub telemetry: Option<sentry::ClientInitGuard>,
+    pub telemetry: Option<sacred_error::report::Reporter>,
 }
 
 /// Run Python on a thread of the blocking pool. Python holds its thread for as

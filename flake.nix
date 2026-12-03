@@ -17,6 +17,7 @@
 
         outputHashes = {
           "qntx-ats-0.2.44" = "sha256-PnPMxYNQmtcNN0hGqqh6qf4Fz4EpVez6BHS2Zhzh9G0=";
+          "sacred-error-0.1.0" = "sha256-QpQwUP3/BhYFg34HUmzP9QwFcPqbp8zPzNHatb6H4v4=";
         };
 
         pyre = pkgs.rustPlatform.buildRustPackage {
