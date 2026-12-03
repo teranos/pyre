@@ -12,6 +12,7 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use parking_lot::Mutex;
+use sacred_error::report::{self, sentry};
 use sentry::integrations::tracing::EventFilter;
 use tracing::Subscriber;
 use tracing_subscriber::registry::LookupSpan;
@@ -87,29 +88,24 @@ pub fn bind(
     name: &str,
     dsn: &str,
     environment: Option<&str>,
-) -> Result<sentry::ClientInitGuard, String> {
-    let dsn: sentry::types::Dsn = dsn
-        .parse()
-        .map_err(|e| format!("{DSN_KEY} is not a Sentry DSN: {e}"))?;
+) -> Result<report::Reporter, String> {
     let release = format!("{}@{}", name, crate::version::version());
     let environment = environment.unwrap_or("production").to_string();
-    let mut options = sentry::ClientOptions::default();
-    options.release = Some(release.clone().into());
-    options.environment = Some(environment.clone().into());
-    options.server_name = hostname().map(Into::into);
-    options.attach_stacktrace = true;
-    // Deprecated in name only: the tracing integration still reads it, and
-    // without it the Log filter above goes nowhere.
-    #[allow(deprecated)]
-    {
-        options.enable_logs = true;
-    }
-    let guard = sentry::init((dsn, options));
-    if let Some(client) = sentry::Hub::current().client() {
+    let reporter = report::report(report::Reporting {
+        dsn: dsn.to_string(),
+        release: Some(release.clone()),
+        environment: Some(environment.clone()),
+        server_name: hostname(),
+        attach_stacktrace: true,
+        logs: true,
+        ..Default::default()
+    })
+    .map_err(|e| format!("{DSN_KEY} is {e}"))?;
+    if let Some(client) = reporter.client() {
         hand_client(client);
     }
     tracing::info!(release, environment, "Shipping logs to Sentry");
-    Ok(guard)
+    Ok(reporter)
 }
 
 /// Drain what is queued. Sentry sends in batches on its own clock, and a
